@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCENTE
+  ESTUDIANTE
+}
+
+enum LoanStatus {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+  DEVUELTO
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  name        String
+  email       String   @unique
+  password    String
+  role        Role     @default(ESTUDIANTE)
+  createdAt   DateTime @default(now())
+
+  loans       Loan[]
+}
+
+model Equipment {
+  id           Int      @id @default(autoincrement())
+  name         String
+  description  String?
+  serialNumber String   @unique
+  quantity     Int
+  available    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  loanItems    LoanItem[]
+}
+
+model Loan {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  status      LoanStatus   @default(PENDIENTE)
+  createdAt   DateTime     @default(now())
+
+  user         User        @relation(fields: [userId], references: [id])
+  items        LoanItem[]
+}
+
+model LoanItem {
+  id           Int        @id @default(autoincrement())
+  loanId       Int
+  equipmentId  Int
+  quantity     Int
+
+  loan         Loan       @relation(fields: [loanId], references: [id])
+  equipment    Equipment  @relation(fields: [equipmentId], references: [id])
+}
